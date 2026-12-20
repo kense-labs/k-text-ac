@@ -1,6 +1,6 @@
 package {
     name = "text_ac"
-    version = "0.1.0"
+    version = "0.1.1"
     license = "MIT"
     edition = "2026"
     description = "K0037 K 多模式匹配 (基础库 / 文本处理)"

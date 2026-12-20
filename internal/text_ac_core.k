@@ -1,4 +1,4 @@
-namespace core;
+namespace text_ac_core;
 import std;
 
 fn find_child(node: i64, ch: u8, e_from: i64[64], e_ch: u8[64], e_to: i64[64], e_cnt: i64) -> i64 {

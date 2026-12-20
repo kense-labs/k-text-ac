@@ -1,6 +1,6 @@
 namespace text_ac;
 import std;
-import .internal.core;
+import .internal.text_ac_core;
 
 struct AcHit {
     end_pos:    i64 = 0,
@@ -33,7 +33,7 @@ fn add_pattern(ac: Automaton&, pat: const u8[:], pat_id: i64&) -> i64 {
     }
     var cur: i64 = 0;
     for i in pat.len {
-        var nxt = core::find_child(cur, pat[i], ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+        var nxt = text_ac_core::find_child(cur, pat[i], ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
         if nxt < 0 {
             nxt = ac.node_count;
             ac.node_count += 1;
@@ -72,7 +72,7 @@ fn compile(ac: Automaton&) -> i64 {
             if ac.e_from[i] == u {
                 let v = ac.e_to[i];
                 let ch = ac.e_ch[i];
-                let f = core::step_state(ac.fail[u], ch, ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+                let f = text_ac_core::step_state(ac.fail[u], ch, ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
                 ac.fail[v] = f;
                 ac.out_link[v] = if ac.out_pat[f] >= 0 { f } else { ac.out_link[f] };
                 q[qt] = v;
@@ -89,7 +89,7 @@ fn find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, total: i64
     if !ac.compiled { return 2; }
     var st: i64 = 0;
     for i in haystack.len {
-        st = core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+        st = text_ac_core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
         var walk = st;
         while walk != 0 {
             if ac.out_pat[walk] >= 0 {
