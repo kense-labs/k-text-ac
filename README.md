@@ -1,6 +1,6 @@
 # k-text-ac
 
-K0037 · 多模式匹配 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0037 · 多模式匹配 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 Aho-Corasick 多模式自动机，构造 Trie、BFS 失败指针与输出链，一次线性扫描报告所有重叠命中位置与模式编号。
 
@@ -11,7 +11,7 @@ Aho-Corasick 多模式自动机，构造 Trie、BFS 失败指针与输出链，�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import text_ac;`：
 
 ```sh
-k add kense-labs/k-text-ac --version "^0.1.0"
+k add kense-labs/k-text-ac --version "^0.1.1"
 k lock
 k audit
 ```
