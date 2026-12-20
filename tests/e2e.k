@@ -22,5 +22,11 @@ fn main() {
     // 03: no match returns 0 hits
     var hits2: text_ac::AcHit[>..] = [];
     assert(text_ac::find_many(ac, "xyz", hits2, tot) == 0 && tot == 0);
+
+    // 04: empty pattern rejected & diagnostics
+    var pid: i64 = 0;
+    let rc_empty = text_ac::add_pattern(ac, "", pid);
+    assert(rc_empty == 1 && pid == -1 && text_ac::ac_diagnostic(rc_empty) == "empty pattern or capacity exceeded");
+    assert(text_ac::ac_diagnostic(0) == "ok");
     print("E2E OK");
 }
