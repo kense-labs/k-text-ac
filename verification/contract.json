@@ -1,0 +1,8 @@
+{
+  "scope": "Aho-Corasick 多模式自动机，构造 Trie、BFS 失败指针与输出链，一次线性扫描报告所有重叠命中位置与模式编号。",
+  "domain": "在编译态与未编译态上运行多模式 {\"he\",\"she\",\"his\",\"hers\"} 与多种输入串，校验编译前置守卫与全部重叠命中数。",
+  "mutant": [
+    "if !ac.compiled { return 2; }",
+    "if ac.compiled { return 2; }"
+  ]
+}

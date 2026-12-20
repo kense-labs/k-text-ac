@@ -1,0 +1,26 @@
+import std;
+import text_ac from "..";
+
+fn main() {
+    var ac = text_ac::Automaton { .. };
+    var p0: i64 = 0; var p1: i64 = 0; var p2: i64 = 0; var p3: i64 = 0;
+    assert(text_ac::add_pattern(ac, "he", p0) == 0);
+    assert(text_ac::add_pattern(ac, "she", p1) == 0);
+    assert(text_ac::add_pattern(ac, "his", p2) == 0);
+    assert(text_ac::add_pattern(ac, "hers", p3) == 0);
+    // 02: uncompiled check before compile
+    var hits: text_ac::AcHit[>..] = [];
+    var tot:  i64                 = 0;
+    let rc_un = text_ac::find_many(ac, "ushers", hits, tot);
+    assert(rc_un == 2 && text_ac::ac_diagnostic(rc_un) == "automaton not compiled");
+
+    // 01: compiled multi-pattern overlapping search ("she", "he", "hers" in "ushers")
+    assert(text_ac::compile(ac) == 0);
+    assert(text_ac::find_many(ac, "ushers", hits, tot) == 0 && tot == 3);
+    assert(hits[0].pattern_id == p1 && hits[1].pattern_id == p0 && hits[2].pattern_id == p3);
+
+    // 03: no match returns 0 hits
+    var hits2: text_ac::AcHit[>..] = [];
+    assert(text_ac::find_many(ac, "xyz", hits2, tot) == 0 && tot == 0);
+    print("E2E OK");
+}
