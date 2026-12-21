@@ -41,4 +41,16 @@ fn main() {
             k += 1;
         }
     }
+    var ac2 = text_ac::Automaton { .. };
+    var p: i64 = 0;
+    let _ = text_ac::add_pattern(ac2, "he", p);
+    let _ = text_ac::add_pattern(ac2, "she", p);
+    let _ = text_ac::compile(ac2);
+    var first = text_ac::AcHit { .. };
+    let rf = text_ac::find_first(ac2, "ushers", first);
+    var cnt: i64 = 0;
+    let rc2 = text_ac::count_matches(ac2, "ushers", cnt);
+    law(k, true, rf == 0 && rc2 == 0, text_ac::contains_any(ac2, "ushers") && !text_ac::contains_any(ac2, "xyz") && first.end_pos == 4 && cnt == 2 && text_ac::pattern_count(ac2) == 2); k += 1;
+    text_ac::reset_automaton(ac2);
+    law(k, true, text_ac::pattern_count(ac2) == 0, !text_ac::contains_any(ac2, "ushers")); k += 1;
 }

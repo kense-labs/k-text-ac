@@ -28,5 +28,14 @@ fn main() {
     let rc_empty = text_ac::add_pattern(ac, "", pid);
     assert(rc_empty == 1 && pid == -1 && text_ac::ac_diagnostic(rc_empty) == "empty pattern or capacity exceeded");
     assert(text_ac::ac_diagnostic(0) == "ok");
+    assert(text_ac::pattern_count(ac) == 4);
+    assert(text_ac::contains_any(ac, "ushers") && !text_ac::contains_any(ac, "xyz"));
+    var first = text_ac::AcHit { .. };
+    assert(text_ac::find_first(ac, "ushers", first) == 0 && first.pattern_id == p1 && first.end_pos == 4);
+    assert(text_ac::find_first(ac, "xyz", first) == 1);
+    var cnt: i64 = 0;
+    assert(text_ac::count_matches(ac, "ushers", cnt) == 0 && cnt == 3);
+    text_ac::reset_automaton(ac);
+    assert(text_ac::pattern_count(ac) == 0 && !text_ac::contains_any(ac, "ushers"));
     print("E2E OK");
 }

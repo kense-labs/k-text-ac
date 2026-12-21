@@ -106,3 +106,72 @@ inline fn find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, tot
     }
     return 0;
 }
+
+inline fn pattern_count(ac: const Automaton&) -> i64 {
+    return ac.pat_count;
+}
+
+inline fn reset_automaton(ac: Automaton&) {
+    var i = 0;
+    while i < ac.node_count && i < 64 {
+        ac.fail[i] = 0;
+        ac.out_pat[i] = -1;
+        ac.out_link[i] = 0;
+        i += 1;
+    }
+    ac.node_count = 1;
+    ac.edge_count = 0;
+    ac.pat_count = 0;
+    ac.compiled = false;
+}
+
+inline fn contains_any(ac: const Automaton&, haystack: const u8[:]) -> bool {
+    if !ac.compiled { return false; }
+    var st: i64 = 0;
+    for i in haystack.len {
+        st = text_ac_core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+        var walk = st;
+        while walk != 0 {
+            let w = walk & 63;
+            if ac.out_pat[w] >= 0 { return true; }
+            walk = ac.out_link[w];
+        }
+    }
+    return false;
+}
+
+inline fn find_first(ac: const Automaton&, haystack: const u8[:], hit: AcHit&) -> i64 {
+    hit = AcHit { .. };
+    if !ac.compiled { return 2; }
+    var st: i64 = 0;
+    for i in haystack.len {
+        st = text_ac_core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+        var walk = st;
+        while walk != 0 {
+            let w = walk & 63;
+            let pid = ac.out_pat[w];
+            if pid >= 0 {
+                hit = AcHit { end_pos: i + 1, pattern_id: pid };
+                return 0;
+            }
+            walk = ac.out_link[w];
+        }
+    }
+    return 1;
+}
+
+inline fn count_matches(ac: const Automaton&, haystack: const u8[:], total: i64&) -> i64 {
+    total = 0;
+    if !ac.compiled { return 2; }
+    var st: i64 = 0;
+    for i in haystack.len {
+        st = text_ac_core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+        var walk = st;
+        while walk != 0 {
+            let w = walk & 63;
+            if ac.out_pat[w] >= 0 { total += 1; }
+            walk = ac.out_link[w];
+        }
+    }
+    return 0;
+}

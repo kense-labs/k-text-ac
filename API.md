@@ -3,8 +3,15 @@
 建议导入名为 `text_ac`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-find_many(input, options) -> Result
-ac_diagnostic(error) -> Diagnostic
+add_pattern(ac: Automaton&, pat: const u8[:], pat_id: i64&) -> i64
+compile(ac: Automaton&) -> i64
+find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, total: i64&) -> i64
+contains_any(ac: const Automaton&, haystack: const u8[:]) -> bool
+find_first(ac: const Automaton&, haystack: const u8[:], hit: AcHit&) -> i64
+count_matches(ac: const Automaton&, haystack: const u8[:], total: i64&) -> i64
+pattern_count(ac: const Automaton&) -> i64
+reset_automaton(ac: Automaton&)
+ac_diagnostic(rc: i64) -> const u8[:]
 ```
 
 | 契约 | 含义 |
