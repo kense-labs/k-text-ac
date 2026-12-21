@@ -20,13 +20,13 @@ struct Automaton {
     out_link:   i64[64] = [0; 64],
 }
 
-fn ac_diagnostic(rc: i64) -> const u8[:] {
+inline fn ac_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "empty pattern or capacity exceeded"; }
     return "automaton not compiled";
 }
 
-fn add_pattern(ac: Automaton&, pat: const u8[:], pat_id: i64&) -> i64 {
+inline fn add_pattern(ac: Automaton&, pat: const u8[:], pat_id: i64&) -> i64 {
     pat_id = -1;
     if pat.len == 0 || ac.node_count + pat.len > 64 || ac.edge_count + pat.len > 64 {
         return 1;
@@ -37,45 +37,48 @@ fn add_pattern(ac: Automaton&, pat: const u8[:], pat_id: i64&) -> i64 {
         if nxt < 0 {
             nxt = ac.node_count;
             ac.node_count += 1;
-            ac.e_from[ac.edge_count] = cur;
-            ac.e_ch[ac.edge_count] = pat[i];
-            ac.e_to[ac.edge_count] = nxt;
+            let ec = ac.edge_count & 63;
+            ac.e_from[ec] = cur;
+            ac.e_ch[ec] = pat[i];
+            ac.e_to[ec] = nxt;
             ac.edge_count += 1;
         }
         cur = nxt;
     }
     let id = ac.pat_count;
     ac.pat_count += 1;
-    ac.out_pat[cur] = id;
+    ac.out_pat[cur & 63] = id;
     ac.compiled = false;
     pat_id = id;
     return 0;
 }
 
-fn compile(ac: Automaton&) -> i64 {
+inline fn compile(ac: Automaton&) -> i64 {
     var q:  i64[64] = [0; 64];
     var qh: i64     = 0;
     var qt: i64     = 0;
-    for i in ac.edge_count {
+    let ec = ac.edge_count;
+    let elim = if ec < 0 { 0 } else if ec > 64 { 64 } else { ec };
+    for i in 0..elim {
         if ac.e_from[i] == 0 {
-            let child = ac.e_to[i];
+            let child = ac.e_to[i] & 63;
             ac.fail[child] = 0;
             ac.out_link[child] = 0;
-            q[qt] = child;
+            q[qt & 63] = child;
             qt += 1;
         }
     }
     while qh < qt {
-        let u = q[qh];
+        let u = q[qh & 63] & 63;
         qh += 1;
-        for i in ac.edge_count {
+        for i in 0..elim {
             if ac.e_from[i] == u {
-                let v = ac.e_to[i];
+                let v = ac.e_to[i] & 63;
                 let ch = ac.e_ch[i];
-                let f = text_ac_core::step_state(ac.fail[u], ch, ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
+                let f = text_ac_core::step_state(ac.fail[u], ch, ac.fail, ac.e_from, ac.e_ch, ac.e_to, elim) & 63;
                 ac.fail[v] = f;
                 ac.out_link[v] = if ac.out_pat[f] >= 0 { f } else { ac.out_link[f] };
-                q[qt] = v;
+                q[qt & 63] = v;
                 qt += 1;
             }
         }
@@ -84,7 +87,7 @@ fn compile(ac: Automaton&) -> i64 {
     return 0;
 }
 
-fn find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, total: i64&) -> i64 {
+inline fn find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, total: i64&) -> i64 {
     total = 0;
     if !ac.compiled { return 2; }
     var st: i64 = 0;
@@ -92,11 +95,13 @@ fn find_many(ac: Automaton, haystack: const u8[:], hits: AcHit[>..]&, total: i64
         st = text_ac_core::step_state(st, haystack[i], ac.fail, ac.e_from, ac.e_ch, ac.e_to, ac.edge_count);
         var walk = st;
         while walk != 0 {
-            if ac.out_pat[walk] >= 0 {
-                hits.push(AcHit { end_pos: i + 1, pattern_id: ac.out_pat[walk] });
+            let w = walk & 63;
+            let pid = ac.out_pat[w];
+            if pid >= 0 {
+                hits.push(AcHit { end_pos: i + 1, pattern_id: pid });
                 total += 1;
             }
-            walk = ac.out_link[walk];
+            walk = ac.out_link[w];
         }
     }
     return 0;
